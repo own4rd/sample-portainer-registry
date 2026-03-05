@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+
+  # Registry Local
+  registry:
+    image: registry:2
+    container_name: registry
+    ports:
+      - "5000:5000"
+    restart: always
+    volumes:
+      - registry_data:/var/lib/registry
+
+  # Portainer
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    ports:
+      - "9000:9000"   # HTTP
+      - "9443:9443"   # HTTPS
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+
+  # Seu App Flask (exemplo)
+  meuapp:
+    image: localhost:5000/meuapp:2.0
+    container_name: meuapp
+    ports:
+      - "8080:5000"
+    restart: always
+    depends_on:
+      - registry
+
+# Volumes para persistência
+volumes:
+  registry_data:
+  portainer_data:
